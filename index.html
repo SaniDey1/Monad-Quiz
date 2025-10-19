@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monad Quiz</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a001f, #3d0070, #000);
+      color: white;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .quiz-container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 40px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(128, 0, 255, 0.5);
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    h1 {
+      font-size: 2rem;
+      background: linear-gradient(90deg, #c77dff, #9d4edd, #5a189a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 15px;
+    }
+
+    .logo {
+      width: 80px;
+      margin-bottom: 15px;
+      filter: drop-shadow(0 0 10px #9d4edd);
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    .option {
+      display: block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid transparent;
+      color: white;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .option:hover {
+      background: rgba(157, 78, 221, 0.3);
+      transform: scale(1.05);
+    }
+
+    .option.correct {
+      background: rgba(0, 255, 100, 0.2);
+      border-color: #00ff99;
+    }
+
+    .option.wrong {
+      background: rgba(255, 0, 100, 0.2);
+      border-color: #ff0077;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, #9d4edd, #5a189a);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: linear-gradient(90deg, #b5179e, #7209b7);
+      transform: scale(1.05);
+    }
+
+    .score {
+      font-size: 1.4rem;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Monad_logo.svg" alt="Monad Logo" class="logo">
+    <h1>Monad Quiz</h1>
+    <div id="quiz">
+      <div class="question" id="question"></div>
+      <div id="options"></div>
+      <button class="btn" id="nextBtn">Next</button>
+      <div class="score" id="score"></div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      { question: "1. What is Monad primarily known for?", options: ["AI Framework", "Blockchain Platform", "Cloud Service", "Database Tool"], answer: 1 },
+      { question: "2. Monad aims to improve performance through?", options: ["Parallel execution", "Quantum computing", "Blockchain sharding", "Off-chain storage"], answer: 0 },
+      { question: "3. What language is Monad compatible with for smart contracts?", options: ["Rust", "Move", "Solidity", "Python"], answer: 2 },
+      { question: "4. Monad is often compared to which blockchain?", options: ["Bitcoin", "Ethereum", "Cardano", "Solana"], answer: 1 },
+      { question: "5. What consensus algorithm does Monad use?", options: ["Proof of Work", "Proof of Stake", "Monad Consensus", "Delegated Proof of Stake"], answer: 2 },
+      { question: "6. Which key feature makes Monad faster?", options: ["Serial processing", "Parallel transaction execution", "Gasless transactions", "Zero-knowledge proofs"], answer: 1 },
+      { question: "7. Monad’s vision focuses on?", options: ["Scalability and efficiency", "Privacy only", "NFT marketplaces", "Stablecoins"], answer: 0 },
+      { question: "8. Monad achieves compatibility with Ethereum using?", options: ["EVM equivalence", "Sidechains", "Layer 2 integration", "Custom VM"], answer: 0 },
+      { question: "9. What is Monad’s approach to decentralization?", options: ["Fully centralized", "Partially decentralized", "Optimized decentralization", "Hybrid cloud-based"], answer: 2 },
+      { question: "10. Which symbol is associated with Monad?", options: ["🌀", "⚛️", "∞", "🔺"], answer: 1 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const scoreEl = document.getElementById("score");
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      questionEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.classList.add("option");
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(i, btn);
+        optionsEl.appendChild(btn);
+      });
+      nextBtn.style.display = "none";
+      scoreEl.textContent = "";
+    }
+
+    function selectOption(selected, btn) {
+      const q = quizData[currentQuestion];
+      const buttons = document.querySelectorAll(".option");
+      buttons.forEach(b => b.disabled = true);
+      if (selected === q.answer) {
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        buttons[q.answer].classList.add("correct");
+      }
+      nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showScore();
+      }
+    });
+
+    function showScore() {
+      questionEl.textContent = "Quiz Completed!";
+      optionsEl.innerHTML = "";
+      nextBtn.style.display = "none";
+      scoreEl.textContent = `Your Score: ${score} / ${quizData.length}`;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
